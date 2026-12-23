@@ -1,0 +1,4 @@
+const P='t:'+new URL(self.registration.scope).pathname+':',V='bd1f97d2fc',C=P+V,F=['./','bilder.bin','manifest.webmanifest','icon-180.png','icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil((async()=>{const a=await Promise.all(F.map(async u=>{const r=await fetch(u+'?'+V,{cache:'reload'});if(!r.ok||u==='./'&&!(await r.clone().text()).includes(V))throw new Error(u);return r})),c=await caches.open(C);await Promise.all(a.map((r,i)=>c.put(F[i],r)));await self.skipWaiting()})()));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(P)&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(caches.open(C).then(c=>c.match(e.request.mode==='navigate'?'./':e.request,{ignoreSearch:true})).then(r=>r||fetch(e.request)))});
